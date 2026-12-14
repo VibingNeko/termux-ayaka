@@ -1,0 +1,57 @@
+#!/data/data/com.termux/files/usr/bin/bash
+cleanup() {
+  printf '\033[?25h\033[?1049l\033[0m'
+}
+trap cleanup EXIT INT TERM
+
+printf '\033[?1049h\033[?25l\033[2J'
+
+read -r ROWS COLS < <(stty size 2>/dev/null || echo "30 48")
+(( ROWS < 10 )) && ROWS=24
+(( COLS < 20 )) && COLS=45
+MAX_ROW=$((ROWS - 2))
+MAX_COL=$((COLS - 2))
+
+GLYPHS=('·' '∘' '*' '✦' '·' '✿')
+COLORS=(
+  '\033[38;2;147;201;240m'
+  '\033[38;2;150;224;234m'
+  '\033[38;2;176;217;247m'
+  '\033[38;2;232;180;208m'
+  '\033[38;2;104;119;150m'
+  '\033[38;2;242;202;224m'
+)
+
+COUNT=20
+declare -a fx fy fg fc
+for ((i=0; i<COUNT; i++)); do
+  fx[i]=$((RANDOM % MAX_COL + 1))
+  fy[i]=$((RANDOM % MAX_ROW + 1))
+  idx=$((RANDOM % ${#GLYPHS[@]}))
+  fg[i]="${GLYPHS[$idx]}"
+  fc[i]="${COLORS[$idx]}"
+done
+
+CAPTION="✦ Chinju Forest  ·  tap any key"
+CAP_COL=$(( (COLS - ${#CAPTION}) / 2 ))
+(( CAP_COL < 1 )) && CAP_COL=1
+printf '\033[%d;%dH\033[38;2;104;119;150m%s\033[0m' "$ROWS" "$CAP_COL" "$CAPTION"
+
+while true; do
+  buf=""
+  for ((i=0; i<COUNT; i++)); do
+    buf+="\033[${fy[i]};${fx[i]}H  "
+    fy[i]=$((fy[i] + 1))
+    drift=$((RANDOM % 3 - 1))
+    fx[i]=$((fx[i] + drift))
+    (( fx[i] < 1 )) && fx[i]=1
+    (( fx[i] > MAX_COL )) && fx[i]=$MAX_COL
+    if (( fy[i] > MAX_ROW )); then
+      fy[i]=1
+      fx[i]=$((RANDOM % MAX_COL + 1))
+    fi
+    buf+="\033[${fy[i]};${fx[i]}H${fc[i]}${fg[i]}"
+  done
+  printf '%b\033[0m' "$buf"
+  read -r -s -t 0.14 -n 1 && break
+done

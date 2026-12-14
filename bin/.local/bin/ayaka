@@ -1,0 +1,16 @@
+#!/data/data/com.termux/files/usr/bin/bash
+CRYO='\033[38;2;147;201;240m'
+SAKURA='\033[38;2;232;180;208m'
+GOLD='\033[38;2;230;207;163m'
+SLATE='\033[38;2;104;119;150m'
+RESET='\033[0m'
+
+printf "\n  ${GOLD}✦ Kamisato Art — Command Guide${RESET}\n"
+printf "  ${SLATE}─────────────────────────────────────${RESET}\n"
+printf "  ${CRYO}%-10s${RESET} %s\n" "chinju"   "Snow & sakura screensaver (any key exits)"
+printf "  ${CRYO}%-10s${RESET} %s\n" "tea"      "Take a quiet break at Komore Teahouse"
+printf "  ${CRYO}%-10s${RESET} %s\n" "senho"    "Cryo dash — fuzzy jump into any folder"
+printf "  ${CRYO}%-10s${RESET} %s\n" "soumetsu" "Frost-sweep clear screen + Ayaka banner"
+printf "  ${CRYO}%-10s${RESET} %s\n" "ff"       "Soft Ayaka system info (fastfetch)"
+printf "  ${CRYO}%-10s${RESET} %s\n" "r / tsu"  "Enter rooted shell with full theme & pkgs"
+printf "  ${SAKURA}%-10s${RESET} %s\n\n" "ls ll lt" "Icons, details, and folder tree (eza)"

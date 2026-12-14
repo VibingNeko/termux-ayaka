@@ -1,0 +1,24 @@
+#!/data/data/com.termux/files/usr/bin/bash
+CRYO='\033[38;2;147;201;240m'
+SAKURA='\033[38;2;232;180;208m'
+GOLD='\033[38;2;230;207;163m'
+JADE='\033[38;2;152;216;193m'
+SLATE='\033[38;2;104;119;150m'
+RESET='\033[0m'
+
+LINES=(
+  "Would you care for a cup of tea before we continue?"
+  "Even the sharpest blade needs a quiet moment to rest."
+  "The cherry blossoms in Inazuma are lovely this evening."
+  "Take a breath, Traveler. There is no need to rush."
+)
+MSG="${LINES[$((RANDOM % ${#LINES[@]}))]}"
+
+printf "\n"
+printf "       ${CRYO})  (${RESET}\n"
+printf "      ${SAKURA}(   )${RESET}     ${GOLD}Komore Teahouse${RESET}\n"
+printf "    ${GOLD}╭──────╮${RESET}    ${SLATE}──────────────────────${RESET}\n"
+printf "    ${GOLD}│${JADE} ~~~~ ${GOLD}│╮${RESET}   ${CRYO}%s${RESET}\n" "$(date '+%I:%M %p · %a %b %d')"
+printf "    ${GOLD}╰──────╯╯${RESET}\n"
+printf "     ${SLATE}══════${RESET}\n\n"
+printf "  ${SAKURA}✿${RESET} %s\n\n" "$MSG"

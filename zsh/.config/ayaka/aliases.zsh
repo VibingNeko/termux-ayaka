@@ -1,0 +1,7 @@
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -la --icons --group-directories-first --git'
+alias lt='eza --tree --level=2 --icons'
+alias cat='bat --paging=never --style=plain'
+alias ff='fastfetch'
+alias root='r'
+alias reload='termux-reload-settings && source "$TERMUX_USER_HOME/.zshrc"'

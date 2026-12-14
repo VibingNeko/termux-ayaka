@@ -1,0 +1,47 @@
+#!/data/data/com.termux/files/usr/bin/bash
+C1='\033[38;2;176;217;247m'
+C2='\033[38;2;147;201;240m'
+C3='\033[38;2;150;224;234m'
+C4='\033[38;2;182;199;238m'
+C5='\033[38;2;212;188;229m'
+C6='\033[38;2;232;180;208m'
+GOLD='\033[38;2;230;207;163m'
+SLATE='\033[38;2;104;119;150m'
+ROSE='\033[38;2;229;142;158m'
+ITALIC='\033[3m'
+RESET='\033[0m'
+SNOW=$(printf '\uf2dc')
+
+QUOTES=(
+  "A blade is like a tea-leaf..."
+  "Snowflakes dance over Chinju Forest."
+  "My blade is ready, Traveler."
+  "Allow me to assist you, Traveler."
+  "Let us savor this quiet moment."
+  "Frost petals drift in the twilight."
+)
+
+if [ "$(date +%m-%d)" = "09-28" ]; then
+  QUOTE="✿ Happy Birthday, Kamisato Ayaka! ✿"
+elif [ "$(id -u)" -eq 0 ]; then
+  QUOTE="Kamisato Estate authority granted."
+else
+  QUOTE="${QUOTES[$((RANDOM % ${#QUOTES[@]}))]}"
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+  BADGE="${ROSE}✿ root session${RESET}"
+else
+  BADGE="${C6}${SNOW} shirasagi himegimi${RESET}"
+fi
+
+printf "\n"
+printf "  ${C1} █████╗  ██╗   ██╗  █████╗  ██╗  ██╗  █████╗ ${RESET}\n"
+printf "  ${C2}██╔══██╗ ╚██╗ ██╔╝ ██╔══██╗ ██║ ██╔╝ ██╔══██╗${RESET}\n"
+printf "  ${C3}███████║  ╚████╔╝  ███████║ █████╔╝  ███████║${RESET}\n"
+printf "  ${C4}██╔══██║   ╚██╔╝   ██╔══██║ ██╔═██╗  ██╔══██║${RESET}\n"
+printf "  ${C5}██║  ██║    ██║    ██║  ██║ ██║  ██╗ ██║  ██║${RESET}\n"
+printf "  ${C6}╚═╝  ╚═╝    ╚═╝    ╚═╝  ╚═╝ ╚═╝  ╚═╝ ╚═╝  ╚═╝${RESET}\n"
+printf "  ${SLATE}─────────────────────────────────────────────${RESET}\n"
+printf "  ${C2}✦${RESET} ${GOLD}Kamisato Ayaka${RESET}  ${SLATE}│${RESET}  %b\n" "$BADGE"
+printf "  ${SLATE}${ITALIC}\"%s\"${RESET}\n\n" "$QUOTE"

@@ -1,0 +1,16 @@
+zsh
+stow
+git
+curl
+xz-utils
+tmux
+fastfetch
+eza
+bat
+fzf
+ripgrep
+fd
+zoxide
+openssh
+tsu
+termux-api
