@@ -57,7 +57,7 @@ done
 
 echo "==> Stowing modules..."
 cd "$DOTFILES_DIR"
-stow -v --restow -t "$HOME" termux zsh fastfetch bin bat tmux shortcuts
+stow -v --restow -t "$HOME" termux zsh fastfetch bin bat tmux shortcuts smb
 
 echo "==> Building Bat Ayaka theme cache..."
 bat cache --build >/dev/null

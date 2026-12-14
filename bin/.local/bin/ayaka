@@ -14,6 +14,7 @@ printf "  ${CRYO}%-11s${RESET} %s\n" "senho"       "Cryo dash — fuzzy jump int
 printf "  ${CRYO}%-11s${RESET} %s\n" "soumetsu"    "Frost-sweep clear screen + Ayaka banner"
 printf "  ${CRYO}%-11s${RESET} %s\n" "ksys"        "Rooted battery, kernel & module telemetry"
 printf "  ${CRYO}%-11s${RESET} %s\n" "ksys adb"    "Toggle wireless ADB (on / off)"
+printf "  ${CRYO}%-11s${RESET} %s\n" "kshare"      "Toggle Wi-Fi SMB file share (on / off)"
 printf "  ${CRYO}%-11s${RESET} %s\n" "ff"          "Soft Ayaka (or root) system info"
 printf "  ${CRYO}%-11s${RESET} %s\n" "r / tsu"     "Enter rooted shell with full theme & pkgs"
 printf "  ${CRYO}%-11s${RESET} %s\n" "gsync"       "Commit & push ~/termux-ayaka to GitHub"

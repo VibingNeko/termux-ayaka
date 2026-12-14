@@ -1,0 +1,117 @@
+#!/data/data/com.termux/files/usr/bin/bash
+CRYO='\033[38;2;147;201;240m'
+SAKURA='\033[38;2;232;180;208m'
+GOLD='\033[38;2;230;207;163m'
+JADE='\033[38;2;152;216;193m'
+ROSE='\033[38;2;229;142;158m'
+SLATE='\033[38;2;104;119;150m'
+RESET='\033[0m'
+
+PREFIX="/data/data/com.termux/files/usr"
+USER_HOME="/data/data/com.termux/files/home"
+CONF_FILE="$USER_HOME/.config/samba/share.conf"
+PASS_FILE="$USER_HOME/.config/samba/smb.pass"
+RUN_CONF="$PREFIX/var/run/samba/smb.conf"
+SAMBA_LIBS="$PREFIX/lib:$PREFIX/lib/samba"
+
+HOST_NAME="kamisato"
+SHARE_NAME="estate"
+[ -f "$CONF_FILE" ] && source "$CONF_FILE"
+HOST_UPPER="$(printf '%s' "$HOST_NAME" | tr '[:lower:]' '[:upper:]')"
+
+run_priv() {
+  if [ "$(id -u)" -eq 0 ]; then
+    sh -c "$1"
+  else
+    su -c "$1" 2>/dev/null
+  fi
+}
+
+get_ip() {
+  local ip=""
+  ip=$(run_priv "ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if(\$i==\"src\") print \$(i+1)}' | head -n1")
+  if [ -z "$ip" ]; then
+    ip=$(run_priv "ip -4 -o addr show scope global 2>/dev/null | awk '{print \$4}' | cut -d/ -f1 | head -n1")
+  fi
+  printf "%s" "$ip"
+}
+
+case "${1:-status}" in
+  name)
+    NEW_HOST="$(printf '%s' "${2:-}" | tr -cd 'a-zA-Z0-9-')"
+    NEW_SHARE="$(printf '%s' "${3:-}" | tr -cd 'a-zA-Z0-9_-')"
+    if [ -z "$NEW_HOST" ] || [ -z "$NEW_SHARE" ]; then
+      printf "Usage: ${CRYO}kshare name <hostname> <sharename>${RESET}\n"
+      printf "Example: ${CRYO}kshare name kamisato estate${RESET}\n"
+      exit 1
+    fi
+    mkdir -p "$(dirname "$CONF_FILE")"
+    printf 'HOST_NAME="%s"\nSHARE_NAME="%s"\n' "$NEW_HOST" "$NEW_SHARE" > "$CONF_FILE"
+    printf "${JADE}✦ SMB URL updated${RESET} → ${CRYO}smb://root@%s/%s${RESET}\n" "$NEW_HOST" "$NEW_SHARE"
+    printf "Restart with ${CRYO}kshare on${RESET} to apply.\n"
+    ;;
+  pass)
+    if [ -z "${2:-}" ]; then
+      printf "Usage: ${CRYO}kshare pass <new-password>${RESET}\n"
+      exit 1
+    fi
+    mkdir -p "$(dirname "$PASS_FILE")"
+    printf "%s" "$2" > "$PASS_FILE"
+    chmod 600 "$PASS_FILE"
+    printf "${JADE}✦ SMB password updated.${RESET} Restart with ${CRYO}kshare on${RESET} to apply.\n"
+    ;;
+  on)
+    [ -f "$PASS_FILE" ] || { printf "ayaka" > "$PASS_FILE"; chmod 600 "$PASS_FILE"; }
+    SMB_PASS="$(cat "$PASS_FILE")"
+
+    SHARE_PATH="/data/media/0"
+    run_priv "[ -d /data/media/0 ]" || SHARE_PATH="/storage/emulated/0"
+
+    run_priv "
+      pkill -x smbd 2>/dev/null || true
+      pkill -x nmbd 2>/dev/null || true
+      rm -rf '$PREFIX/var/lib/samba/private'
+      mkdir -p '$PREFIX/var/log/samba' '$PREFIX/var/lock/samba' '$PREFIX/var/lib/samba/private' '$PREFIX/var/cache/samba' '$PREFIX/var/run/samba'
+      chmod 700 '$PREFIX/var/lib/samba/private'
+      sed -e 's|__NETBIOS_NAME__|$HOST_UPPER|g' -e 's|__SHARE_NAME__|$SHARE_NAME|g' -e 's|__SHARE_PATH__|$SHARE_PATH|g' '$USER_HOME/.config/samba/smb.conf' > '$RUN_CONF'
+      printf '%s\n%s\n' '$SMB_PASS' '$SMB_PASS' | LD_LIBRARY_PATH='$SAMBA_LIBS' '$PREFIX/bin/smbpasswd' -a -s -c '$RUN_CONF' root >/dev/null
+      LD_LIBRARY_PATH='$SAMBA_LIBS' '$PREFIX/bin/nmbd' -D -s '$RUN_CONF'
+      LD_LIBRARY_PATH='$SAMBA_LIBS' '$PREFIX/bin/smbd' -D -s '$RUN_CONF'
+    "
+
+    sleep 0.4
+    if ! run_priv "pgrep -x smbd >/dev/null 2>&1"; then
+      printf "\n  ${ROSE}✿ smbd failed to start. Log output:${RESET}\n"
+      run_priv "tail -n 15 '$PREFIX/var/log/samba/log.smbd' 2>/dev/null || true"
+      exit 1
+    fi
+
+    IP=$(get_ip)
+    if [ -n "$IP" ]; then
+      command -v termux-clipboard-set >/dev/null 2>&1 && printf "smb://root@%s/%s" "$HOST_NAME" "$SHARE_NAME" | termux-clipboard-set 2>/dev/null || true
+      printf "\n  ${JADE}✦ SMB Share Active${RESET} ${SLATE}(URL copied to clipboard)${RESET}\n"
+      printf "  ${SLATE}─────────────────────────────────────────────${RESET}\n"
+      printf "  ${CRYO}%-10s${RESET} smb://root@%s/%s  ${SLATE}(or %s)${RESET}\n" "Arch/Linux" "$HOST_NAME" "$SHARE_NAME" "$IP"
+      printf "  ${SAKURA}%-10s${RESET} \\\\%s\\%s  ${SLATE}(or \\\\%s\\%s)${RESET}\n" "Windows" "$HOST_UPPER" "$SHARE_NAME" "$IP" "$SHARE_NAME"
+      printf "  ${GOLD}%-10s${RESET} user: ${CRYO}root${RESET}  ·  pass: ${CRYO}%s${RESET}\n\n" "Login" "$SMB_PASS"
+    else
+      printf "\n  ${ROSE}✿ SMB Share Active, but no Wi-Fi/Hotspot IP detected.${RESET}\n"
+      printf "  Connect to Wi-Fi or enable Hotspot, then run ${CRYO}kshare status${RESET}.\n\n"
+    fi
+    ;;
+  off)
+    run_priv "pkill -x smbd 2>/dev/null || true; pkill -x nmbd 2>/dev/null || true"
+    printf "${SAKURA}✿ SMB share stopped${RESET}\n"
+    ;;
+  status)
+    if run_priv "pgrep -x smbd >/dev/null 2>&1"; then
+      IP=$(get_ip)
+      printf "${JADE}✦ SMB is running${RESET} → ${CRYO}smb://root@%s/%s${RESET} ${SLATE}(%s)${RESET}\n" "$HOST_NAME" "$SHARE_NAME" "${IP:-no-network}"
+    else
+      printf "${SLATE}❄ SMB is stopped.${RESET} Run ${CRYO}kshare on${RESET} to start.\n"
+    fi
+    ;;
+  *)
+    printf "Usage: ${CRYO}kshare on${RESET} | ${CRYO}off${RESET} | ${CRYO}status${RESET} | ${CRYO}name <host> <share>${RESET} | ${CRYO}pass <pw>${RESET}\n"
+    ;;
+esac

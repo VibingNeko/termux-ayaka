@@ -24,6 +24,8 @@ soumetsu        │ Frost-sweep clear screen + banner
 ksys            │ Rooted battery, kernel & module telemetry
 ksys adb on     │ Enable wireless ADB on port 5555
 ksys adb off    │ Disable wireless ADB
+kshare on       │ Start SMB storage share (smb://root@kamisato/estate)
+kshare off      │ Stop SMB storage share
 ff              │ Soft Ayaka (or root) system info
 r               │ Enter rooted session (full theme & pkgs)
 tmux new -As ayaka │ Start or attach Ayaka tmux session
