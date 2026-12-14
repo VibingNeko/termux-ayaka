@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>Ayaka-Twilight</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key><string>#161B26</string>
+        <key>foreground</key><string>#DCE6F4</string>
+        <key>caret</key><string>#93C9F0</string>
+        <key>selection</key><string>#202738</string>
+        <key>lineHighlight</key><string>#202738</string>
+        <key>gutterForeground</key><string>#687796</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Comment</string>
+      <key>scope</key><string>comment</string>
+      <key>settings</key><dict><key>foreground</key><string>#687796</string><key>fontStyle</key><string>italic</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>String</string>
+      <key>scope</key><string>string</string>
+      <key>settings</key><dict><key>foreground</key><string>#E6CFA3</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Number &amp; Constant</string>
+      <key>scope</key><string>constant.numeric, constant.language, constant.character</string>
+      <key>settings</key><dict><key>foreground</key><string>#E8B4D0</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Keyword</string>
+      <key>scope</key><string>keyword, storage</string>
+      <key>settings</key><dict><key>foreground</key><string>#E8B4D0</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Function &amp; Command</string>
+      <key>scope</key><string>entity.name.function, support.function</string>
+      <key>settings</key><dict><key>foreground</key><string>#93C9F0</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Type &amp; Class</string>
+      <key>scope</key><string>entity.name.type, support.type, support.class</string>
+      <key>settings</key><dict><key>foreground</key><string>#96E0EA</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Tag &amp; Property</string>
+      <key>scope</key><string>entity.name.tag, meta.property-name, variable.other.property</string>
+      <key>settings</key><dict><key>foreground</key><string>#98D8C1</string></dict>
+    </dict>
+    <dict>
+      <key>name</key><string>Invalid</string>
+      <key>scope</key><string>invalid</string>
+      <key>settings</key><dict><key>foreground</key><string>#E58E9E</string></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

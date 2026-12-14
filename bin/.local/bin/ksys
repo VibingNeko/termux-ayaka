@@ -1,0 +1,57 @@
+#!/data/data/com.termux/files/usr/bin/bash
+CRYO='\033[38;2;147;201;240m'
+SAKURA='\033[38;2;232;180;208m'
+GOLD='\033[38;2;230;207;163m'
+JADE='\033[38;2;152;216;193m'
+ROSE='\033[38;2;229;142;158m'
+SLATE='\033[38;2;104;119;150m'
+RESET='\033[0m'
+
+run_priv() {
+  if [ "$(id -u)" -eq 0 ]; then
+    sh -c "$1"
+  else
+    su -c "$1" 2>/dev/null
+  fi
+}
+
+if [ "${1:-}" = "adb" ]; then
+  case "${2:-}" in
+    on)
+      run_priv "setprop service.adb.tcp.port 5555 && stop adbd && start adbd"
+      IP=$(ip -4 addr show wlan0 2>/dev/null | awk '/inet / {print $2}' | cut -d/ -f1)
+      printf "${JADE}✦ Wireless ADB enabled${RESET} → ${CRYO}adb connect %s:5555${RESET}\n" "${IP:-<phone-ip>}"
+      ;;
+    off)
+      run_priv "setprop service.adb.tcp.port -1 && stop adbd && start adbd"
+      printf "${SAKURA}✿ Wireless ADB disabled${RESET}\n"
+      ;;
+    *)
+      printf "Usage: ${CRYO}ksys adb on${RESET} | ${CRYO}ksys adb off${RESET}\n"
+      ;;
+  esac
+  exit 0
+fi
+
+MODEL=$(getprop ro.product.model 2>/dev/null || echo "Android")
+ANDROID=$(getprop ro.build.version.release 2>/dev/null || echo "?")
+KERNEL=$(uname -r)
+SELINUX=$(run_priv "getenforce" || echo "restricted")
+ROOT_VER=$(run_priv "magisk -v 2>/dev/null || /data/adb/ksud -V 2>/dev/null || su -v 2>/dev/null" || echo "unavailable")
+MODS=$(run_priv "ls -1 /data/adb/modules 2>/dev/null | tr '\n' ' '" || echo "none")
+
+BAT_DIR="/sys/class/power_supply/battery"
+CAP=$(run_priv "cat $BAT_DIR/capacity 2>/dev/null" || echo "?")
+STAT=$(run_priv "cat $BAT_DIR/status 2>/dev/null" || echo "?")
+TEMP_RAW=$(run_priv "cat $BAT_DIR/temp 2>/dev/null" || echo "0")
+CURR_RAW=$(run_priv "cat $BAT_DIR/current_now 2>/dev/null" || echo "0")
+TEMP=$(awk "BEGIN {printf \"%.1f°C\", $TEMP_RAW/10}")
+CURR=$(awk "BEGIN {printf \"%d mA\", $CURR_RAW/1000}")
+
+printf "\n  ${GOLD}✦ Kamisato System Telemetry${RESET}\n"
+printf "  ${SLATE}─────────────────────────────────────${RESET}\n"
+printf "  ${CRYO}%-10s${RESET} %s (Android %s)\n" "Device" "$MODEL" "$ANDROID"
+printf "  ${CRYO}%-10s${RESET} %s\n" "Kernel" "$KERNEL"
+printf "  ${ROSE}%-10s${RESET} %s  ${SLATE}│${RESET}  SELinux: %s\n" "Root" "$ROOT_VER" "$SELINUX"
+printf "  ${SAKURA}%-10s${RESET} %s\n" "Modules" "${MODS:-none}"
+printf "  ${JADE}%-10s${RESET} %s%% (%s · %s · %s)\n\n" "Battery" "$CAP" "$STAT" "$TEMP" "$CURR"

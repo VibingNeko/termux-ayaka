@@ -12,14 +12,20 @@ ITALIC='\033[3m'
 RESET='\033[0m'
 SNOW=$(printf '\uf2dc')
 
-QUOTES=(
-  "A blade is like a tea-leaf..."
-  "Snowflakes dance over Chinju Forest."
-  "My blade is ready, Traveler."
-  "Allow me to assist you, Traveler."
-  "Let us savor this quiet moment."
-  "Frost petals drift in the twilight."
-)
+HOUR=$((10#$(date +%H)))
+if (( HOUR >= 5 && HOUR < 12 )); then
+  TIME_GREET="Morning frost"
+  QUOTES=("Good morning, Traveler. Ready for today's tasks?" "Morning dew glistens across the Kamisato Estate." "A clear morning breeze brings focus.")
+elif (( HOUR >= 12 && HOUR < 17 )); then
+  TIME_GREET="Afternoon calm"
+  QUOTES=("A blade is like a tea-leaf..." "Shall we take a brief pause at Komore Teahouse?" "Steady progress wins the day, Traveler.")
+elif (( HOUR >= 17 && HOUR < 21 )); then
+  TIME_GREET="Inazuma twilight"
+  QUOTES=("Snowflakes dance over Chinju Forest." "The evening sky over Inazuma is serene." "Allow me to assist you this evening.")
+else
+  TIME_GREET="Quiet night"
+  QUOTES=("The night is still. Do not overwork yourself, Traveler." "Frost petals drift quietly beneath the moonlight." "My blade keeps watch through the night.")
+fi
 
 if [ "$(date +%m-%d)" = "09-28" ]; then
   QUOTE="✿ Happy Birthday, Kamisato Ayaka! ✿"
@@ -32,7 +38,7 @@ fi
 if [ "$(id -u)" -eq 0 ]; then
   BADGE="${ROSE}✿ root session${RESET}"
 else
-  BADGE="${C6}${SNOW} shirasagi himegimi${RESET}"
+  BADGE="${C6}${SNOW} ${TIME_GREET}${RESET}"
 fi
 
 printf "\n"

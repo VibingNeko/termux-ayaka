@@ -1,0 +1,3 @@
+#!/data/data/com.termux/files/usr/bin/bash
+cd "$HOME/termux-ayaka" && git add -A && git commit -m "Widget sync ($(date '+%Y-%m-%d %H:%M'))" && git push
+read -rp "Done. Press Enter to close..."
